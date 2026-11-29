@@ -20,6 +20,10 @@ contract CrossChainTest is Test {
     address user = makeAddr("user");
     uint256 constant SEND_VALUE = 1e5;
     uint256 constant CCIP_GAS_LIMIT = 500_000;
+    // The live testnet lanes now run CCIP 2.0, which chainlink-local v0.2.x cannot route.
+    // Pin both forks to 2026-03-06 12:00 UTC, when the lanes still matched the pinned libraries.
+    uint256 constant SEPOLIA_FORK_BLOCK = 10_396_095;
+    uint256 constant ARB_SEPOLIA_FORK_BLOCK = 247_485_975;
 
     uint256 sepoliaFork;
     uint256 arbSepoliaFork;
@@ -40,8 +44,8 @@ contract CrossChainTest is Test {
     function setUp() public {
         string memory sepoliaRpcUrl = vm.envString("SEPOLIA_RPC_URL");
         string memory arbSepoliaRpcUrl = vm.envString("ARBITRUM_SEPOLIA_RPC_URL");
-        sepoliaFork = vm.createSelectFork(sepoliaRpcUrl);
-        arbSepoliaFork = vm.createFork(arbSepoliaRpcUrl);
+        sepoliaFork = vm.createSelectFork(sepoliaRpcUrl, SEPOLIA_FORK_BLOCK);
+        arbSepoliaFork = vm.createFork(arbSepoliaRpcUrl, ARB_SEPOLIA_FORK_BLOCK);
 
         ccipLocalSimulatorFork = new CCIPLocalSimulatorFork();
         vm.makePersistent(address(ccipLocalSimulatorFork));
